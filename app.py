@@ -71,6 +71,21 @@ st.markdown(
     /* Cegah kanvas Vega-Lite melewati sisi kanan kartu glass akibat padding wrapper. */
     div[data-testid="stVegaLiteChart"] {{ box-sizing:border-box; width:100%; max-width:100%; overflow:hidden; }}
     div[data-testid="stVegaLiteChart"] > div, div[data-testid="stVegaLiteChart"] iframe {{ box-sizing:border-box; max-width:100% !important; }}
+    /* Scroll horizontal khusus grafik prevalensi usia di halaman Ringkasan. */
+    .st-key-summary_age_chart [data-testid="stPlotlyChart"] {{
+        width: 100% !important;
+        max-width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        scrollbar-width: thin;
+        scrollbar-color: #78949A #E5EDF1;
+    }}
+    .st-key-summary_age_chart [data-testid="stPlotlyChart"] > div {{
+        min-width: 920px !important;
+    }}
+    .st-key-summary_age_chart [data-testid="stPlotlyChart"] > div > div {{
+        min-width: 920px !important;
+    }}
     /* Button labels are explicitly styled: prevents invisible text on Streamlit primary buttons. */
     .stButton button,.stDownloadButton button,[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-secondary"] {{ position:relative; overflow:hidden; border-radius:999px !important; min-height:2.8rem; padding:.55rem 1.25rem; font-weight:700 !important; letter-spacing:.01em; border:1px solid rgba(255,255,255,.88) !important; background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(239,238,229,.62)) !important; color:#292920 !important; -webkit-text-fill-color:#292920 !important; box-shadow:0 7px 20px rgba(65,57,43,.07),inset 0 1px 0 rgba(255,255,255,.95); backdrop-filter:blur(16px); transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }}
     .stButton button *, .stDownloadButton button *,[data-testid="stBaseButton-primary"] *,[data-testid="stBaseButton-secondary"] * {{ color:inherit !important; -webkit-text-fill-color:inherit !important; visibility:visible !important; opacity:1 !important; }}
@@ -78,7 +93,32 @@ st.markdown(
     .stButton button:active,.stDownloadButton button:active {{ transform:translateY(0) scale(.985); }}
     .stButton button[kind="primary"],[data-testid="stBaseButton-primary"] {{ background:linear-gradient(135deg,#34372F,#252820) !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; border:1px solid rgba(255,255,255,.28) !important; box-shadow:0 10px 25px rgba(37,40,32,.22),inset 0 1px 0 rgba(255,255,255,.16); }}
     .stButton button[kind="primary"] *,[data-testid="stBaseButton-primary"] * {{ color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }}
-    div[data-baseweb="select"] > div,div[data-baseweb="input"] > div {{ background:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.96); border-radius:15px; box-shadow:inset 0 1px 2px rgba(48,72,91,.045),0 5px 16px rgba(48,72,91,.035); backdrop-filter:blur(16px); }}
+    /* Paksa kontrol BaseWeb tetap terang meskipun tema Streamlit Cloud berbeda. */
+    div[data-baseweb="select"] > div,
+    div[data-baseweb="input"] > div,
+    div[data-baseweb="select"] [role="combobox"] {{
+        background: #F8FBFD !important;
+        background-color: #F8FBFD !important;
+        color: #293840 !important;
+        border: 1px solid #D3DEE5 !important;
+        border-radius: 12px !important;
+        box-shadow: inset 0 1px 2px rgba(48,72,91,.035) !important;
+    }}
+    div[data-baseweb="select"] input,
+    div[data-baseweb="select"] [data-testid="stMarkdownContainer"],
+    div[data-baseweb="select"] span,
+    div[data-baseweb="input"] input {{
+        color: #293840 !important;
+        -webkit-text-fill-color: #293840 !important;
+    }}
+    div[data-baseweb="popover"] [role="listbox"],
+    div[data-baseweb="popover"] [role="option"] {{
+        background-color: #FFFFFF !important;
+        color: #293840 !important;
+    }}
+    div[data-baseweb="popover"] [role="option"]:hover {{
+        background-color: #EAF1F5 !important;
+    }}
     [data-testid="stAlert"] {{ border:1px solid rgba(255,255,255,.82); border-radius:18px; background:rgba(255,255,255,.48); backdrop-filter:blur(16px); }}
     [data-testid="stTabs"] button {{ font-weight:650; transition:all .2s ease; }}
     [data-testid="stTabs"] button[aria-selected="true"] {{ color:{ACCENT}; }}
@@ -222,7 +262,23 @@ def page_ringkasan() -> None:
     with right:
         question("Prevalensi diabetes menurut kelompok usia")
         fig, age_t = bar_by_group(filtered, "Usia", 340)
-        show_plotly(fig)
+        # Lebar kanvas dibuat lebih besar dari kolom agar pengguna dapat
+        # menggeser grafik ke kanan/kiri tanpa memotong label kategori.
+        fig.update_layout(width=980, autosize=False)
+        fig.update_xaxes(automargin=True, tickangle=0)
+        with st.container(key="summary_age_chart"):
+            if _ver() >= (1, 50):
+                st.plotly_chart(
+                    fig,
+                    config={**PLOTLY_CONFIG, "responsive": False},
+                    width=980,
+                )
+            else:
+                st.plotly_chart(
+                    fig,
+                    config={**PLOTLY_CONFIG, "responsive": False},
+                    use_container_width=False,
+                )
         st.caption(
             "Persentase responden di tiap kelompok usia yang melaporkan diabetes. "
             f"Kelompok dengan kurang dari {MIN_N} responden tidak ditampilkan."
