@@ -473,10 +473,11 @@ def page_visualisasi() -> None:
                 tooltip=[alt.Tooltip("Status:N"), alt.Tooltip("Rata-rata BMI:Q", format=".2f")],
             )
             .properties(height=280)
-            .configure_view(strokeWidth=0)
+            .configure_view(fill="transparent", stroke=None)
+            .configure(background="transparent")
             .configure_axis(labelColor=INK, titleColor=INK, gridColor=GRID, domainColor=RULE, tickColor=RULE)
         )
-        st.altair_chart(alt_chart, **STRETCH)
+        st.altair_chart(alt_chart, theme=None, **STRETCH)
 
     
     with tab3:
@@ -511,8 +512,9 @@ def page_visualisasi() -> None:
                         {"field": "n", "type": "quantitative", "title": "Responden"}
                     ]
                 },
+                "background": "transparent",
                 "config": {
-                    "view": {"stroke": None},
+                    "view": {"fill": "transparent", "stroke": None},
                     "axis": {
                         "labelColor": INK,
                         "titleColor": INK,
@@ -522,6 +524,7 @@ def page_visualisasi() -> None:
                     }
                 }
             },
+            theme=None,
             **STRETCH,
         )
 
