@@ -29,13 +29,15 @@ def factor_table(data: pd.DataFrame) -> pd.DataFrame:
 def style_fig(fig: go.Figure, height: int = 380) -> go.Figure:
     fig.update_layout(
         height=height, margin=dict(l=4, r=4, t=10, b=4),
-        paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
+        paper_bgcolor="rgba(247,250,252,0.34)", plot_bgcolor="rgba(247,250,252,0.88)",
         font=dict(family=FONT_STACK, color=INK, size=13), separators=",.",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, x=0, title_text=""),
-        hoverlabel=dict(bgcolor="#17243A", font_color=INK, bordercolor=RULE),
+        hoverlabel=dict(bgcolor="#263746", font_color="#FFFFFF", bordercolor=RULE),
     )
-    fig.update_xaxes(showgrid=False, linecolor=RULE, tickcolor=RULE)
-    fig.update_yaxes(gridcolor=GRID, zeroline=False, linecolor="rgba(0,0,0,0)")
+    fig.update_xaxes(showgrid=False, linecolor=RULE, tickcolor=RULE, zeroline=False,
+                     tickfont=dict(color=INK, size=11), title_font=dict(color=INK))
+    fig.update_yaxes(showgrid=True, gridcolor=GRID, gridwidth=1.15, zeroline=False,
+                     linecolor=RULE, tickfont=dict(color=INK, size=11), title_font=dict(color=INK))
     return fig
 
 def question(title: str, helper: str | None = None) -> None:
@@ -44,8 +46,11 @@ def question(title: str, helper: str | None = None) -> None:
         st.markdown(f"<p class='note' style='margin:0 0 .5rem 0'>{helper}</p>", unsafe_allow_html=True)
 
 def intro(title: str, text: str) -> None:
-    st.markdown(f"# {title}")
-    st.markdown(f"<p class='lead'>{text}</p>", unsafe_allow_html=True)
+    st.markdown(
+        f"<section class='hero-panel'><div class='brand-kicker'>DIABETES HEALTH INDICATORS · BRFSS 2015</div>"
+        f"<h1>{title}</h1><p class='lead'>{text}</p></section>",
+        unsafe_allow_html=True,
+    )
 
 def bar_by_group(data: pd.DataFrame, col: str, height: int = 380) -> tuple[go.Figure, pd.DataFrame]:
     t = prevalence_table(data, col)

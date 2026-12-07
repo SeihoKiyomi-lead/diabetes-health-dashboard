@@ -27,53 +27,82 @@ st.set_page_config(
 st.markdown(
     f"""
     <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap');
-    :root {{ color-scheme: dark; }}
-    .stApp {{ background: {PAPER}; color: {INK}; font-family: Inter, "Segoe UI", sans-serif; }}
-    [data-testid="stHeader"] {{ background: rgba(11,18,32,.94); }}
-    [data-testid="stSidebar"] {{ background: {SURFACE}; border-right: 1px solid {RULE}; }}
-    [data-testid="stSidebar"] > div:first-child {{ padding-top: 1.6rem; }}
-    .block-container {{ max-width: 1320px; padding-top: 2.1rem; padding-bottom: 3.2rem; }}
-    h1,h2,h3,h4 {{ color: #EAF1FA !important; -webkit-text-fill-color: #EAF1FA !important; font-family: Inter,"Segoe UI",sans-serif !important; letter-spacing: -.035em; font-weight: 650 !important; }}
-    h1 {{ font-size: 2.15rem !important; line-height: 1.18 !important; }}
-    h2 {{ font-size: 1.55rem !important; }}
-    h3 {{ font-size: 1.22rem !important; margin-top: 1.8rem !important; }}
-    h4 {{ font-size: 1.05rem !important; }}
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap');
+    :root {{ color-scheme: light; }}
+    .stApp {{
+        background:
+          radial-gradient(ellipse at 8% 6%, rgba(255,255,255,.94), transparent 32%),
+          radial-gradient(ellipse at 88% 12%, rgba(116,158,166,.22), transparent 34%),
+          radial-gradient(ellipse at 55% 92%, rgba(255,255,255,.58), transparent 38%),
+          linear-gradient(135deg, #EAF0F4 0%, #DCE6ED 48%, #F4F7FA 100%);
+        color: {INK}; font-family: 'DM Sans', sans-serif;
+    }}
+    .main {{ position:relative; }}
+    .main::before {{ content:""; position:fixed; width:420px; height:420px; right:-150px; top:16%; border-radius:50%; pointer-events:none; z-index:0; background:radial-gradient(circle,rgba(255,255,255,.34),rgba(255,255,255,0) 68%); filter:blur(8px); }}
+    .main .block-container {{ position:relative; z-index:1; }}
+    [data-testid="stHeader"] {{ background: rgba(234,240,245,.78); backdrop-filter: blur(20px) saturate(150%); }}
+    [data-testid="stToolbar"] {{ right: 1rem; }}
+    [data-testid="stSidebar"] {{
+        background:linear-gradient(155deg,rgba(255,255,255,.82),rgba(235,243,248,.62));
+        backdrop-filter:blur(28px) saturate(145%); -webkit-backdrop-filter:blur(28px) saturate(145%);
+        border-right:1px solid rgba(255,255,255,.82); box-shadow:8px 0 42px rgba(55,48,36,.075);
+    }}
+    [data-testid="stSidebar"] > div:first-child {{ padding-top: 1.4rem; }}
+    .block-container {{ max-width: 1450px; padding-top: 2.65rem !important; padding-bottom: 4rem; }}
+    [data-testid="stMainBlockContainer"] {{ padding-top: 2.65rem !important; }}
+    h1,h2,h3,h4 {{ color: #292920 !important; -webkit-text-fill-color: #292920 !important; font-family: 'Playfair Display', Georgia, serif !important; letter-spacing: -.035em; font-weight: 600 !important; }}
+    h1 {{ font-size: clamp(2.1rem, 4vw, 3.6rem) !important; line-height: 1.05 !important; }}
+    h2 {{ font-size: 1.8rem !important; }} h3 {{ font-size: 1.38rem !important; margin-top: 1.6rem !important; }} h4 {{ font-size: 1.12rem !important; }}
     p,label,.stMarkdown,[data-testid="stCaptionContainer"] {{ color: {INK}; }}
-    .lead {{ font-size: 1.02rem; line-height: 1.7; color: {MUTED}; max-width: 76ch; margin: .35rem 0 1.65rem 0; }}
-    .stat-n {{ font-size: 3.9rem; line-height: 1; font-weight: 650; letter-spacing: -.055em; color: {ACCENT}; }}
-    .stat-l {{ font-size: 1rem; color: {INK}; margin: .5rem 0 1.1rem 0; }}
-    .stat-row {{ border-top: 1px solid {RULE}; padding: .7rem 0; color: {MUTED}; font-size: .94rem; }}
-    .stat-row b {{ color: {INK}; font-weight: 650; }}
-    .note {{ color: {MUTED} !important; font-size: .88rem; line-height: 1.6; max-width: 76ch; }}
-    .finding {{ color: {INK}; font-size: .98rem; line-height: 1.7; max-width: 82ch; margin: 0 0 .8rem 0; padding-left: .9rem; border-left: 2px solid {ACCENT}; }}
-    div[data-testid="stDataFrame"] {{ border: 1px solid {RULE}; border-radius: 10px; overflow: hidden; }}
-    div[data-testid="stPlotlyChart"],div[data-testid="stVegaLiteChart"],div[data-testid="stArrowVegaLiteChart"] {{ background: {SURFACE}; border: 1px solid {RULE}; border-radius: 12px; padding: .45rem; }}
-    .stButton > button,.stDownloadButton > button {{ border-radius: 8px; border: 1px solid {RULE}; min-height: 2.55rem; font-weight: 600; }}
-    .stButton > button[kind="primary"] {{ background: {ACCENT}; color: #071321; border: 0; }}
-    div[data-baseweb="select"] > div,div[data-baseweb="input"] > div {{ background: {SURFACE_ALT}; border-color: {RULE}; }}
-    [data-testid="stTabs"] button {{ font-weight: 600; transition: color .18s ease, border-color .18s ease; }}
-    hr {{ border-color: {RULE}; }}
-
-    /* Navigasi sidebar: tampil sebagai daftar menu, bukan radio button. */
-    [data-testid="stSidebar"] [role="radiogroup"] {{ gap: .28rem; }}
-    [data-testid="stSidebar"] [role="radiogroup"] label {{
-        border: 1px solid transparent; border-radius: 8px; padding: .48rem .62rem;
-        margin: 0; transition: background .16s ease, border-color .16s ease, transform .16s ease;
+    .brand-kicker {{ font-size:.68rem; letter-spacing:.24em; text-transform:uppercase; color:#607486; font-weight:750; margin-bottom:1rem; }}
+    .lead {{ font-size:1rem; line-height:1.75; color:{MUTED}; max-width:78ch; margin:.7rem 0 1.8rem; }}
+    .hero-panel {{ position:relative; overflow:hidden; background:linear-gradient(128deg,rgba(255,255,255,.86),rgba(246,250,253,.58) 48%,rgba(215,231,236,.54)); border:1px solid rgba(255,255,255,.96); border-radius:32px; padding:clamp(1.8rem,3.2vw,3rem); box-shadow:0 24px 70px rgba(48,72,91,.12),inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.42); backdrop-filter:blur(30px) saturate(165%); -webkit-backdrop-filter:blur(30px) saturate(165%); margin-bottom:1.8rem; }}
+    .hero-panel::before {{ content:""; position:absolute; width:300px; height:300px; right:-105px; top:-165px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.92),rgba(255,255,255,0) 70%); pointer-events:none; }}
+    .hero-panel::after {{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:linear-gradient(115deg,rgba(255,255,255,.18),transparent 35%,rgba(255,255,255,.10)); }}
+    .stat-n {{ font-size:3.8rem; line-height:1; font-weight:700; letter-spacing:-.06em; color:{ACCENT}; font-family:'DM Sans',sans-serif; }}
+    .stat-l {{ font-size:.98rem; color:{INK}; margin:.55rem 0 1.1rem; }}
+    .stat-row {{ border-top:1px solid {RULE}; padding:.7rem 0; color:{MUTED}; font-size:.92rem; }} .stat-row b {{ color:{INK}; font-weight:700; }}
+    .note {{ color:{MUTED} !important; font-size:.86rem; line-height:1.65; max-width:80ch; }}
+    .finding {{ color:{INK}; font-size:.96rem; line-height:1.7; max-width:84ch; margin:0 0 .8rem; padding:.85rem 1rem; border-left:3px solid {ACCENT}; background:rgba(255,255,255,.44); border-radius:0 14px 14px 0; }}
+    div[data-testid="stVerticalBlockBorderWrapper"] {{ background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(235,243,248,.48)); border:1px solid rgba(255,255,255,.94); border-radius:25px; box-shadow:0 18px 46px rgba(48,72,91,.075),inset 0 1px 0 rgba(255,255,255,.98); backdrop-filter:blur(22px) saturate(155%); -webkit-backdrop-filter:blur(22px) saturate(155%); }}
+    div[data-testid="stMetric"] {{ background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(231,241,246,.56)); border:1px solid rgba(255,255,255,.96); border-radius:22px; padding:1.05rem 1.1rem; box-shadow:0 14px 34px rgba(48,72,91,.075),inset 0 1px 0 rgba(255,255,255,.98); backdrop-filter:blur(20px) saturate(155%); transition:transform .28s ease,box-shadow .28s ease; }}
+    div[data-testid="stMetric"]:hover {{ transform:translateY(-4px); box-shadow:0 18px 38px rgba(65,57,43,.11); }}
+    div[data-testid="stDataFrame"],div[data-testid="stPlotlyChart"],div[data-testid="stVegaLiteChart"],div[data-testid="stArrowVegaLiteChart"] {{ background:linear-gradient(145deg,rgba(255,255,255,.86),rgba(239,246,250,.76)); border:1px solid rgba(255,255,255,.98); border-radius:24px; padding:.75rem; box-shadow:0 16px 40px rgba(48,72,91,.085),inset 0 1px 0 rgba(255,255,255,.98); backdrop-filter:blur(18px) saturate(145%); }}
+    /* Cegah kanvas Vega-Lite melewati sisi kanan kartu glass akibat padding wrapper. */
+    div[data-testid="stVegaLiteChart"] {{ box-sizing:border-box; width:100%; max-width:100%; overflow:hidden; }}
+    div[data-testid="stVegaLiteChart"] > div, div[data-testid="stVegaLiteChart"] iframe {{ box-sizing:border-box; max-width:100% !important; }}
+    /* Button labels are explicitly styled: prevents invisible text on Streamlit primary buttons. */
+    .stButton button,.stDownloadButton button,[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-secondary"] {{ position:relative; overflow:hidden; border-radius:999px !important; min-height:2.8rem; padding:.55rem 1.25rem; font-weight:700 !important; letter-spacing:.01em; border:1px solid rgba(255,255,255,.88) !important; background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(239,238,229,.62)) !important; color:#292920 !important; -webkit-text-fill-color:#292920 !important; box-shadow:0 7px 20px rgba(65,57,43,.07),inset 0 1px 0 rgba(255,255,255,.95); backdrop-filter:blur(16px); transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease; }}
+    .stButton button *, .stDownloadButton button *,[data-testid="stBaseButton-primary"] *,[data-testid="stBaseButton-secondary"] * {{ color:inherit !important; -webkit-text-fill-color:inherit !important; visibility:visible !important; opacity:1 !important; }}
+    .stButton button:hover,.stDownloadButton button:hover,[data-testid="stBaseButton-primary"]:hover,[data-testid="stBaseButton-secondary"]:hover {{ transform:translateY(-2px); box-shadow:0 12px 26px rgba(65,57,43,.14); border-color:rgba(113,133,121,.55) !important; }}
+    .stButton button:active,.stDownloadButton button:active {{ transform:translateY(0) scale(.985); }}
+    .stButton button[kind="primary"],[data-testid="stBaseButton-primary"] {{ background:linear-gradient(135deg,#34372F,#252820) !important; color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; border:1px solid rgba(255,255,255,.28) !important; box-shadow:0 10px 25px rgba(37,40,32,.22),inset 0 1px 0 rgba(255,255,255,.16); }}
+    .stButton button[kind="primary"] *,[data-testid="stBaseButton-primary"] * {{ color:#FFFFFF !important; -webkit-text-fill-color:#FFFFFF !important; }}
+    div[data-baseweb="select"] > div,div[data-baseweb="input"] > div {{ background:rgba(255,255,255,.72); border:1px solid rgba(255,255,255,.96); border-radius:15px; box-shadow:inset 0 1px 2px rgba(48,72,91,.045),0 5px 16px rgba(48,72,91,.035); backdrop-filter:blur(16px); }}
+    [data-testid="stAlert"] {{ border:1px solid rgba(255,255,255,.82); border-radius:18px; background:rgba(255,255,255,.48); backdrop-filter:blur(16px); }}
+    [data-testid="stTabs"] button {{ font-weight:650; transition:all .2s ease; }}
+    [data-testid="stTabs"] button[aria-selected="true"] {{ color:{ACCENT}; }}
+    hr {{ border-color:{RULE}; }}
+    [data-testid="stSidebar"] [role="radiogroup"] {{ gap:.3rem; }}
+    [data-testid="stSidebar"] [role="radiogroup"] label {{ border:1px solid transparent; border-radius:999px; padding:.52rem .75rem; margin:0; transition:all .2s ease; }}
+    [data-testid="stSidebar"] [role="radiogroup"] label:hover {{ background:rgba(113,133,121,.10); border-color:rgba(113,133,121,.22); transform:translateX(3px); }}
+    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{ background:linear-gradient(135deg,#315B60,#263F50); border-color:rgba(255,255,255,.6); color:#FFFFFF; box-shadow:0 8px 20px rgba(38,63,80,.20),inset 0 1px 0 rgba(255,255,255,.18); }}
+    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {{ color:#FFFFFF !important; }}
+    [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {{ display:none; }}
+    [data-testid="stSidebar"] [role="radiogroup"] label p {{ font-weight:600; }}
+    @keyframes rise-in {{ from {{ opacity:0; transform:translateY(18px); filter:blur(3px); }} to {{ opacity:1; transform:translateY(0); filter:blur(0); }} }}
+    .main .block-container {{ animation:rise-in .65s cubic-bezier(.2,.7,.2,1) both; }}
+    .main .block-container [data-testid="stVerticalBlock"] > div {{ animation:rise-in .55s ease both; }}
+    .main .block-container [data-testid="stVerticalBlock"] > div:nth-child(2) {{ animation-delay:.05s; }}
+    .main .block-container [data-testid="stVerticalBlock"] > div:nth-child(3) {{ animation-delay:.10s; }}
+    .main .block-container [data-testid="stVerticalBlock"] > div:nth-child(4) {{ animation-delay:.15s; }}
+    .main .block-container [data-testid="stVerticalBlock"] > div:nth-child(5) {{ animation-delay:.20s; }}
+    @supports (animation-timeline: view()) {{
+      .main .block-container [data-testid="stPlotlyChart"],.main .block-container [data-testid="stDataFrame"],.main .block-container .finding {{
+        animation:rise-in linear both; animation-timeline:view(); animation-range:entry 0% entry 35%;
+      }}
     }}
-    [data-testid="stSidebar"] [role="radiogroup"] label:hover {{
-        background: rgba(85,183,232,.07); border-color: rgba(85,183,232,.16); transform: translateX(2px);
-    }}
-    [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {{
-        background: rgba(85,183,232,.12); border-color: rgba(85,183,232,.28);
-    }}
-    [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child {{ display: none; }}
-    [data-testid="stSidebar"] [role="radiogroup"] label p {{ font-weight: 550; }}
-
-    /* Transisi singkat dan halus saat halaman dirender ulang. */
-    @keyframes page-enter {{ from {{ opacity: 0; transform: translateY(5px); }} to {{ opacity: 1; transform: translateY(0); }} }}
-    .main .block-container {{ animation: page-enter .22s ease-out both; }}
-    @media (prefers-reduced-motion: reduce) {{ .main .block-container {{ animation: none; }} * {{ transition-duration: .01ms !important; }} }}
+    @media (prefers-reduced-motion: reduce) {{ *,*::before,*::after {{ animation:none !important; transition:none !important; }} }}
     </style>
     """,
     unsafe_allow_html=True,
@@ -109,7 +138,7 @@ SEX_CODE = {label: code for code, label in SEX_LABELS.items()}
 # -----------------------------------------------------------------------------
 # Sidebar: navigasi dan filter
 # -----------------------------------------------------------------------------
-PAGES = ["Ringkasan", "Faktor risiko", "Eksplorasi data", "Visualisasi", "Kamus data"]
+PAGES = ["Ringkasan", "Faktor risiko", "Eksplorasi data", "Visualisasi", "Machine Learning", "Laporan", "Kamus data"]
 
 def reset_filters() -> None:
     st.session_state["f_age"] = (AGE_OPTIONS[0], AGE_OPTIONS[-1])
@@ -118,8 +147,8 @@ def reset_filters() -> None:
 
 
 with st.sidebar:
-    st.markdown("### Indikator Diabetes")
-    st.caption("Survei kesehatan BRFSS 2015, Amerika Serikat")
+    st.markdown("### D·Health Studio")
+    st.caption("DIABETES INDICATORS · BRFSS 2015")
     page = st.radio("Halaman", PAGES, label_visibility="collapsed")
     st.divider()
     on_dictionary = page == "Kamus data"
@@ -145,6 +174,9 @@ with st.sidebar:
     st.caption(
         "Sumber: CDC BRFSS 2015, versi olahan Kaggle “Diabetes Health Indicators”. "
         "Dibuat untuk belajar dan eksplorasi data, bukan alat diagnosis."
+    )
+    st.caption(
+        "Disusun oleh: Ulfatun Nisya, Elza Syakinah, Diva Handika Noval. "
     )
 
 
@@ -446,35 +478,168 @@ def page_visualisasi() -> None:
         )
         st.altair_chart(alt_chart, **STRETCH)
 
+    
     with tab3:
         question("6. Bagaimana prevalensi diabetes menurut kategori BMI?", "Grafik batang, Vega-Lite")
-        bmi_cat = prevalence_table(filtered, "Kategori BMI").rename(columns={"Kategori BMI": "Kategori", "pct": "Prevalensi"})
+
+        bmi_cat = prevalence_table(filtered, "Kategori BMI").rename(
+            columns={"Kategori BMI": "Kategori", "pct": "Prevalensi"}
+        )
+
         st.vega_lite_chart(
             bmi_cat[["Kategori", "Prevalensi", "n"]],
             {
+                "width": "container",
+                "height": 300,
                 "mark": {"type": "bar", "color": ACCENT, "size": 60},
                 "encoding": {
-                    "x": {"field": "Kategori", "type": "nominal", "sort": BMI_LABELS, "title": None, "axis": {"labelAngle": 0}},
-                    "y": {"field": "Prevalensi", "type": "quantitative", "title": "Melaporkan diabetes (%)"},
+                    "x": {
+                        "field": "Kategori",
+                        "type": "nominal",
+                        "sort": BMI_LABELS,
+                        "title": None,
+                        "axis": {"labelAngle": 0}
+                    },
+                    "y": {
+                        "field": "Prevalensi",
+                        "type": "quantitative",
+                        "title": "Melaporkan diabetes (%)"
+                    },
                     "tooltip": [
                         {"field": "Kategori", "type": "nominal"},
                         {"field": "Prevalensi", "type": "quantitative", "format": ".1f"},
-                        {"field": "n", "type": "quantitative", "title": "Responden"},
-                    ],
+                        {"field": "n", "type": "quantitative", "title": "Responden"}
+                    ]
                 },
-                "height": 300,
                 "config": {
                     "view": {"stroke": None},
-                    "axis": {"labelColor": INK, "titleColor": INK, "gridColor": GRID, "domainColor": RULE, "tickColor": RULE},
-                },
+                    "axis": {
+                        "labelColor": INK,
+                        "titleColor": INK,
+                        "gridColor": GRID,
+                        "domainColor": RULE,
+                        "tickColor": RULE
+                    }
+                }
             },
             **STRETCH,
         )
+
         question("7. Berapa proporsi tiap status?", "Grafik donat, Plotly")
-        fig = px.pie(counts, names="Status", values="Jumlah", hole=.6, color="Status", color_discrete_map=COLORS, category_orders={"Status": STATUS_ORDER})
-        fig.update_traces(textinfo="label+percent", textfont_size=13, marker=dict(line=dict(color=PAPER, width=3)), sort=False)
-        style_fig(fig, 340).update_layout(showlegend=False)
+
+        fig = px.pie(
+            counts,
+            names="Status",
+            values="Jumlah",
+            hole=0.5,
+            color="Status",
+            color_discrete_map=COLORS,
+            category_orders={"Status": STATUS_ORDER}
+        )
+
+        fig.update_traces(
+            textinfo="label+percent",
+            textfont_size=13,
+            marker=dict(line=dict(color=PAPER, width=3)),
+            sort=False,
+            domain=dict(x=[0.16, 0.84], y=[0.16, 0.84])
+        )
+
+        style_fig(fig, 260).update_layout(
+            showlegend=False,
+            margin=dict(l=8, r=8, t=8, b=8),
+            autosize=True
+        )
+
         show_plotly(fig)
+
+
+
+
+# -----------------------------------------------------------------------------
+# Halaman: Machine Learning (Random Forest)
+# -----------------------------------------------------------------------------
+@st.cache_data(show_spinner="Melatih model Random Forest…")
+def cached_model(sample_size: int, n_estimators: int, test_size: float):
+    from ml_utils import train_random_forest
+    return train_random_forest(load_data(DATA_PATH), sample_size, n_estimators, test_size)
+
+
+def page_machine_learning() -> None:
+    intro(
+        "Bisakah indikator kesehatan memprediksi diabetes?",
+        "Eksperimen klasifikasi menggunakan Random Forest pada indikator kesehatan BRFSS 2015. "
+        "Model ini untuk pembelajaran dan evaluasi data, bukan alat diagnosis atau prediksi kondisi seseorang.",
+    )
+    c1, c2, c3 = st.columns(3, gap="large")
+    with c1:
+        sample_size = st.selectbox("Jumlah sampel", [10000, 20000, 30000, 50000, 75000], index=1)
+    with c2:
+        trees = st.selectbox("Jumlah pohon", [100, 150, 200, 300], index=1)
+    with c3:
+        test_size = st.selectbox("Data pengujian", [0.2, 0.25, 0.3], index=1, format_func=lambda x: f"{int(x*100)}%")
+    if st.button("Latih dan evaluasi model", type="primary"):
+        st.session_state["ml_result"] = cached_model(sample_size, trees, test_size)
+        st.session_state["ml_settings"] = (sample_size, trees, test_size)
+    result = st.session_state.get("ml_result")
+    if result is None:
+        st.info("Atur parameter, lalu pilih **Latih dan evaluasi model** untuk menjalankan eksperimen.")
+        return
+    st.caption(f"Hasil konfigurasi terakhir: {st.session_state.get('ml_settings')}")
+    metrics = [("Accuracy", result["accuracy"]), ("Precision", result["precision"]), ("Recall", result["recall"]), ("F1-score", result["f1"]), ("ROC-AUC", result["roc_auc"])]
+    cols = st.columns(5, gap="medium")
+    for col, (label, value) in zip(cols, metrics):
+        with col:
+            st.metric(label, f"{value:.3f}")
+    left, right = st.columns([1, 1.25], gap="large")
+    with left:
+        question("Confusion matrix", "Baris = label aktual; kolom = prediksi model.")
+        cm = result["matrix"]
+        fig = go.Figure(data=go.Heatmap(z=cm, x=["Prediksi: tidak", "Prediksi: diabetes"], y=["Aktual: tidak", "Aktual: diabetes"], text=cm, texttemplate="%{text}", colorscale=[[0, "#E8E3D9"], [1, "#718579"]], showscale=False))
+        fig.update_layout(height=330, paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", font=dict(color=INK), margin=dict(l=8,r=8,t=18,b=8))
+        show_plotly(fig)
+    with right:
+        question("Fitur paling berpengaruh dalam model", "Feature importance menunjukkan kontribusi relatif dalam model, bukan hubungan sebab-akibat.")
+        top = result["features"].head(10).sort_values("Importance")
+        fig = px.bar(top, x="Importance", y="Fitur", orientation="h", color="Importance", color_continuous_scale=["#D8D2C6", ACCENT])
+        style_fig(fig, 330).update_layout(coloraxis_showscale=False, margin=dict(l=8,r=8,t=12,b=8))
+        show_plotly(fig)
+    report = ["LAPORAN EVALUASI RANDOM FOREST", "Dataset: BRFSS 2015 Diabetes Health Indicators", f"Sampel: {sample_size:,}", f"Pohon: {trees}", f"Data uji: {int(test_size*100)}%", f"Data latih: {result['train_rows']:,}", f"Data uji: {result['test_rows']:,}", "", *[f"{k}: {v:.4f}" for k,v in [("Accuracy",result['accuracy']), ("Precision",result['precision']), ("Recall",result['recall']), ("F1-score",result['f1']), ("ROC-AUC",result['roc_auc'])]], "", "Catatan: hasil untuk pembelajaran, bukan diagnosis medis. Feature importance bukan bukti kausalitas."]
+    st.download_button("Unduh hasil evaluasi (.txt)", "\n".join(report), file_name="evaluasi_random_forest.txt", mime="text/plain")
+
+
+# -----------------------------------------------------------------------------
+# Halaman: Laporan ringkas
+# -----------------------------------------------------------------------------
+def page_laporan() -> None:
+    intro(
+        "Ringkasan analisis yang siap disimpan",
+        "Buat ringkasan otomatis berdasarkan filter aktif. Ringkasan ini mencakup jumlah responden, prevalensi, "
+        "rata-rata BMI, dan catatan interpretasi data.",
+    )
+    stop_if_empty()
+    rate = CASES / N * 100
+    avg_bmi = filtered["BMI"].mean()
+    c1, c2, c3 = st.columns(3, gap="large")
+    c1.metric("Responden", fmt_int(N))
+    c2.metric("Melaporkan diabetes", fmt_int(CASES))
+    c3.metric("Prevalensi", fmt_pct(rate))
+    st.markdown("### Ikhtisar")
+    st.write(f"Dari **{fmt_int(N)}** responden yang sesuai dengan filter, **{fmt_int(CASES)}** responden ({fmt_pct(rate)}) melaporkan diabetes. Rata-rata BMI pada kelompok terpilih adalah **{fmt_dec(avg_bmi)}**.")
+    st.markdown("### Distribusi status")
+    status_counts = filtered["Status"].value_counts().reindex(STATUS_ORDER, fill_value=0)
+    for label, count in status_counts.items():
+        st.write(f"- {label}: {fmt_int(count)} responden")
+    report = "\n".join([
+        "RINGKASAN ANALISIS DIABETES — BRFSS 2015", "",
+        f"Jumlah responden terpilih: {N}", f"Responden melaporkan diabetes: {CASES}",
+        f"Prevalensi: {rate:.2f}%", f"Rata-rata BMI: {avg_bmi:.2f}",
+        f"Tidak diabetes: {int(status_counts.get('Tidak Diabetes', 0))}",
+        f"Diabetes: {int(status_counts.get('Diabetes', 0))}", "",
+        "Catatan: data berasal dari survei tahun 2015 dan berdasarkan pengakuan responden. Hubungan antarvariabel tidak membuktikan sebab-akibat. Dashboard ini bukan alat diagnosis medis."
+    ])
+    st.download_button("Unduh ringkasan (.txt)", report, file_name="ringkasan_analisis_diabetes.txt", mime="text/plain")
+    st.download_button("Unduh data terfilter (.csv)", filtered[RAW_COLS].to_csv(index=False).encode("utf-8-sig"), file_name="data_diabetes_terfilter.csv", mime="text/csv")
 
 
 # -----------------------------------------------------------------------------
@@ -511,5 +676,7 @@ def page_kamus() -> None:
     "Faktor risiko": page_faktor,
     "Eksplorasi data": page_eksplorasi,
     "Visualisasi": page_visualisasi,
+    "Machine Learning": page_machine_learning,
+    "Laporan": page_laporan,
     "Kamus data": page_kamus,
 }[page]()

@@ -2,11 +2,11 @@ from pathlib import Path
 
 DATA_PATH = Path(__file__).parent / "diabetes_binary_health_indicators_BRFSS2015.csv"
 
-# Palet gelap yang tenang: navy, slate, dan satu aksen biru.
-INK, MUTED = "#E6EDF7", "#A4B1C3"
-RULE, GRID, PAPER = "#2A394E", "#26354A", "#0B1220"
-SURFACE, SURFACE_ALT = "#111D2F", "#17243A"
-ACCENT, BASE = "#55B7E8", "#8998AD"
+# Palet Pearl / Arctic Sage: nuansa dingin, bersih, dan kontras untuk data.
+INK, MUTED = "#263746", "#647586"
+RULE, GRID, PAPER = "#B9C8D5", "#D2DDE6", "#EAF0F5"
+SURFACE, SURFACE_ALT = "#F7FAFC", "#EAF1F6"
+ACCENT, BASE = "#4F817B", "#9AAEBC"
 COLORS = {"Tidak Diabetes": BASE, "Diabetes": ACCENT}
 STATUS_ORDER = ["Tidak Diabetes", "Diabetes"]
 FONT_STACK = "Inter, Segoe UI, Helvetica, Arial, sans-serif"
